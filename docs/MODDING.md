@@ -63,7 +63,7 @@ mods/
 | 2D screens: maps, results, title and menus, fonts | `map/MAP00_1.png`, `RESULT/RANK_A.png`, `RESOURCE/TITLE10.png`... (BMP works too) | `extract`, `PSX_DATA`, `Resource` |
 | Room messages, item names/descriptions, three inventory labels and character mappings | `text/ROOMS.txt`, `GAME.txt`, `ITEMS.txt`, `UI.txt`, `LIST.txt`, `CHARS.txt` | `extract` |
 | A PS1 diary page | `diary/00/01.png` (document 0, page 1) | `extract` |
-| An enemy's skin | `nab/ENEMnn.png`, nn its type (00 to 30) | `extract` |
+| An enemy's skin | `nab/ENEMnn.png`, nn its type (00 to 30); 2x or more is also its HD version | `extract` |
 | An enemy's shape, textures and animations, the PC's way | `nab/ENEMnn.NAB`, `nab/ENEMnn.NAC` | the PC's `nab` |
 | Streamed music, voices, a movie's sound | `X/BGM_32.STR/05.wav`: a channel of a stream; or the PC's name, `wav/Scene05_1.wav` | `extract`, the PC's `PSX_DATA/wav` |
 | Sound effects (and the instruments of the rooms' music) | `NOISE/012/03.wav`: sound 3 of the bank in block 12 | `extract` |
@@ -274,6 +274,13 @@ only knows where to look. The translation is Tío Victor's work; they are
 not affiliated with RESPeCt; problems with the mod in RESPeCt are ours, so
 report them in RESPeCt's issues.
 
+RESPeCt adds its own (`port/res/espanol.bin`, see below): the US set of
+the option pictures in Spanish (the disc translated only its UK set, which
+RESPeCt doesn't show) and in the USA layout, the files' names on two lines
+as their first pages give them, the closed file's message, the option
+buttons' words, the story before a new game with its accented letters,
+and the movies' subtitles.
+
 `text/SCREENS.txt` replaces strings the menus draw (options, title, results,
 credits, doors, the load and save screens' slot lists): `@address` (the
 string's USA RAM address), then the bytes the game reads, in hex, end code
@@ -308,6 +315,34 @@ after the opening movie, the button hints, YOU DIED), lays them out as it
 does (the title, the continue screen, the hints, the pick-up and key
 messages), and shows the voices' subtitles, which the USA release hides.
 Everything else comes from the player's own disc.
+
+### Portuguese: RESPeCt's own translation
+
+There is no Portuguese release. F1 > Mods > "Build the Portuguese mod"
+takes the player's USA disc and writes `mods/portugues`: RESPeCt's
+translation (texts, the movies' subtitles) and what it changes in the
+disc's files (the menus' fonts and pictures, the font pages' accented
+letters, the continue screen, the opening's lines, the typewriter's
+letters), made from the player's own files.
+
+The builders' own files are bundles in the exe (`port/res/portugues.bin`,
+`port/res/espanol.bin`, made by `tools/lang_bundle.py` from a finished mod):
+a file of the translation's own whole, a disc file or a file the builder
+made as its changed bytes, a disc picture as its changed pixels. To change
+the Portuguese mod, edit it in a mods folder and run `lang_bundle.py
+port/res/portugues.bin USA.bin mods/portugues`; for the Spanish one, give
+the builder's own output too (`... ES.bin mods/espanol BUILT/espanol`).
+
+### Story, subtitles
+
+`text/STORY.txt` is the story typed before a new game: lines of the
+typewriter's glyphs (a-z, A-Z, 0-9, comma, full stop, hyphen), and a line
+`@CHARS ÁÉÍÓÚ...` naming the letters a mod draws in the free cells of
+TYPE_TIM.BIN's first picture (from the cell after the hyphen).
+`text/LANGUAGE.txt` saying `subtitles` shows the voices' subtitles (the
+USA release hides them) without the French release's pictures.
+`M/OPENING.STR/S0344-0366.png` is a subtitle: a see-through picture laid
+over the movie while it shows frames 344 to 366.
 
 ### HD texture packs and translations
 
@@ -352,6 +387,12 @@ and height can also be drawn as an HD texture, at a whole scale factor.
 This uses the existing **F2 / HD textures** setting and resolution 2x or
 higher on either CPU or GPU. Native TIM data is still converted normally;
 HD registration does not change game logic or native VRAM dimensions.
+
+A picture bigger than the PS1's is made the PS1's size block by block:
+a block mostly see-through (or about black where the original is
+see-through: an upscale's soft edges and ringing) stays see-through, and
+the others take the average of their pixels that aren't, so an HD font's
+soft edges don't turn into boxes round its letters.
 
 Indexed TIMs with several CLUT rows now receive a separate HD image for
 each distinct palette. Author the replacement using the first palette:
@@ -405,8 +446,9 @@ Use the names from `extract/diary`: there are 13 documents and 90 pages
 in the supported USA disc. They include the title pages. Pages are TIMs
 compressed inside `CONFFILE.BIN` (two Fs). A replacement keeps its TIM
 layout, the document's page count and the archive's original block size.
-The block is rebuilt and committed only after it fits; failure preserves
-the original. Larger images can also supply HD detail as described above.
+The block is rebuilt and committed only after it fits. When it doesn't
+(an HD page's PS1 version, made anew, often packs bigger), the disc's page
+stays and a picture at 2x or more is still used as its HD version.
 
 PC `diary/file00/FILE00_1.BMP` is **not** an alias for PS1 page 1: the
 editions differ in page order and how text is split between pages. Adapt
